@@ -11,6 +11,17 @@ def init_db():
     )
     conn.commit()
 
+def random_challenge_in_category(category, used=()):
+    used = tuple(used)
+    sql = "SELECT id, text FROM challenges WHERE category = ?"
+
+    if used:
+        placeholders = ", ".join("?" for _ in used)
+        sql += f" AND id NOT IN ({placeholders})"
+
+    sql += " ORDER BY RANDOM() LIMIT 1"
+    return conn.execute(sql, (category, *used)).fetchone()
+
 def random_challenge(used=()):
     marks = ",".join("?" * len(used))
     sql = f"SELECT id, text FROM challenges WHERE id NOT IN ({marks}) ORDER BY RANDOM() LIMIT 1"
